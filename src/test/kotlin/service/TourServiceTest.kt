@@ -1,25 +1,210 @@
 package service
 
 import model.Tour
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.*
 
 class TourServiceTest {
 
-    @Test
-    fun `adding a tour increases the number of tours`() {
-        val tourService = TourService()
+    private lateinit var tourService: TourService
+    private lateinit var erasTour: Tour
+    private lateinit var coldplayTour: Tour
+    private lateinit var divideTour: Tour
 
-        val tour = Tour(
-            tourName = "The Eras Tour",
-            artist = "Taylor Swift",
-            genre = "Pop",
-            tourYear = 2024,
-            isCurrentlyTouring = false,
+    @BeforeEach
+    fun setup() {
+        tourService = TourService()
+
+        erasTour = Tour(
+            0, "The Eras Tour", "Taylor Swift",
+            "Pop", 2024, false
         )
 
-        tourService.addTour(tour)
+        coldplayTour = Tour(
+            0, "Music of the Spheres", "Coldplay",
+            "Rock", 2025, false
+        )
+
+        divideTour = Tour(
+            0, "Divide Tour", "Ed Sheeran",
+            "Pop", 2019, false
+        )
+    }
+
+    @Test
+    fun `adding a tour increases the number of tours`() {
+        tourService.addTour(erasTour)
 
         assertEquals(1, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `adding multiple tours increases the number of tours`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+        tourService.addTour(divideTour)
+
+        assertEquals(3, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `added tours have unique IDs`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+        tourService.addTour(divideTour)
+
+        assertNotEquals(erasTour.id, coldplayTour.id)
+        assertNotEquals(erasTour.id, divideTour.id)
+        assertNotEquals(coldplayTour.id, divideTour.id)
+    }
+
+    @Test
+    fun `added tour contains the correct details`() {
+        tourService.addTour(erasTour)
+
+        val result = tourService.findTourById(erasTour.id)
+
+        assertEquals(erasTour, result)
+    }
+
+    @Test
+    fun `listing tours when no tours exist returns an empty list`() {
+        assertTrue(tourService.getTours().isEmpty())
+    }
+
+    @Test
+    fun `listing tours returns all stored tours`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+        tourService.addTour(divideTour)
+
+        val tours = tourService.getTours()
+
+        assertEquals(3, tours.size)
+        assertTrue(tours.contains(erasTour))
+        assertTrue(tours.contains(coldplayTour))
+        assertTrue(tours.contains(divideTour))
+    }
+
+    @Test
+    fun `finding a tour with a valid ID returns the tour`() {
+        tourService.addTour(erasTour)
+
+        assertEquals(
+            erasTour,
+            tourService.findTourById(erasTour.id)
+        )
+    }
+
+    @Test
+    fun `finding a tour with an invalid ID returns null`() {
+        tourService.addTour(erasTour)
+
+        assertNull(tourService.findTourById(999))
+    }
+
+    @Test
+    fun `finding a tour in an empty list returns null`() {
+        assertNull(tourService.findTourById(0))
+    }
+
+    @Test
+    fun `updating a tour with a valid ID returns true`() {
+        tourService.addTour(erasTour)
+
+        val updated = Tour(
+            0, "The Eras Tour Updated", "Taylor Swift",
+            "Pop", 2025, true
+        )
+
+        assertTrue(
+            tourService.updateTour(erasTour.id, updated)
+        )
+
+        assertEquals(
+            updated,
+            tourService.findTourById(erasTour.id)
+        )
+    }
+
+    @Test
+    fun `updating a tour preserves its original ID`() {
+        tourService.addTour(erasTour)
+
+        val originalId = erasTour.id
+        val updated = erasTour.copy(id = 999)
+
+        tourService.updateTour(originalId, updated)
+
+        assertEquals(
+            originalId,
+            tourService.findTourById(originalId)?.id
+        )
+    }
+
+    @Test
+    fun `updating a tour with an invalid ID returns false`() {
+        tourService.addTour(erasTour)
+
+        assertFalse(
+            tourService.updateTour(999, coldplayTour)
+        )
+
+        assertEquals(erasTour, tourService.findTourById(erasTour.id))
+        assertEquals(1, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `updating a tour in an empty list returns false`() {
+        assertFalse(tourService.updateTour(0, erasTour))
+    }
+
+    @Test
+    fun `deleting a tour with a valid ID returns true`() {
+        tourService.addTour(erasTour)
+
+        assertTrue(tourService.deleteTour(erasTour.id))
+        assertEquals(0, tourService.numberOfTours())
+        assertNull(tourService.findTourById(erasTour.id))
+    }
+
+    @Test
+    fun `deleting a tour with an invalid ID returns false`() {
+        tourService.addTour(erasTour)
+
+        assertFalse(tourService.deleteTour(999))
+        assertEquals(1, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `deleting a tour from an empty list returns false`() {
+        assertFalse(tourService.deleteTour(0))
+    }
+
+    @Test
+    fun `deleting one tour does not remove other tours`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+
+        tourService.deleteTour(erasTour.id)
+
+        assertEquals(1, tourService.numberOfTours())
+        assertEquals(
+            coldplayTour,
+            tourService.findTourById(coldplayTour.id)
+        )
+    }
+
+    @Test
+    fun `deleted IDs are not reused when adding new tours`() {
+        tourService.addTour(erasTour)
+
+        val deletedId = erasTour.id
+
+        tourService.deleteTour(deletedId)
+        tourService.addTour(coldplayTour)
+
+        assertNotEquals(deletedId, coldplayTour.id)
     }
 }
