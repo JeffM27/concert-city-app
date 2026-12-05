@@ -6,9 +6,12 @@ import utils.readNextLine
 import model.Venue
 import service.VenueService
 import utils.readNextDouble
+import model.TourStop
+import service.TourStopService
 
 val tourService = TourService()
 val venueService = VenueService()
+val tourStopService = TourStopService(tourService, venueService)
 
 fun tourMenu(): Int {
     print(
@@ -83,6 +86,46 @@ fun runVenueMenu() {
     } while (input != 0)
 }
 
+fun tourStopMenu(): Int {
+    print(
+        """
+        > ------------------------------------
+        > |         TOUR STOP MENU           |
+        > ------------------------------------
+        > | 1) Assign Venue to Tour          |
+        > | 2) List All Tour Stops           |
+        > | 3) List Venues for a Tour        |
+        > | 4) List Tours for a Venue        |
+        > | 5) Update Tour Stop              |
+        > | 6) Remove Tour Stop              |
+        > ------------------------------------
+        > | 0) Return to Main Menu           |
+        > ------------------------------------
+        """.trimMargin(">"),
+    )
+
+    return readNextInt("\n==>> ")
+}
+
+fun runTourStopMenu() {
+    var input: Int
+
+    do {
+        input = tourStopMenu()
+
+        when (input) {
+            1 -> addTourStop()
+            2 -> listTourStops()
+            3 -> listVenuesForTour()
+            4 -> listToursForVenue()
+            5 -> updateTourStop()
+            6 -> deleteTourStop()
+            0 -> println("Returning to Main Menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
 fun mainMenu(): Int {
     print(
         """
@@ -91,6 +134,7 @@ fun mainMenu(): Int {
         > ------------------------------
         > | 1) Manage Tours            |
         > | 2) Manage Venues           |
+        > | 3) Manage Tour Stops       |
         > ------------------------------
         > | 0) Exit                    |
         > ------------------------------
@@ -109,6 +153,7 @@ fun runMenu() {
         when (input) {
             1 -> runTourMenu()
             2 -> runVenueMenu()
+            3 -> runTourStopMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -213,7 +258,9 @@ fun deleteTour() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (tourService.deleteTour(id)) {
-        println("Tour deleted")
+        tourStopService.deleteStopsForTour(id)
+
+        println("Tour and associated tour stops deleted")
     } else {
         println("Tour not found")
     }
@@ -291,6 +338,11 @@ fun updateVenue() {
         return
     }
 
+    if (!tourStopService.canUpdateVenueCapacity(id, capacity)) {
+        println("Capacity cannot be lower than existing ticket sales.")
+        return
+    }
+
     val updated = Venue(
         id,
         name,
@@ -318,8 +370,192 @@ fun deleteVenue() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (venueService.deleteVenue(id)) {
-        println("Venue deleted")
+        tourStopService.deleteStopsForVenue(id)
+
+        println("Venue and associated tour stops deleted")
     } else {
         println("Venue not found")
     }
 }
+
+fun addTourStop() {
+    if (tourService.numberOfTours() == 0 ||
+        venueService.numberOfVenues() == 0
+    ) {
+        println("You must add a tour and a venue first.")
+        return
+    }
+
+    listTours()
+    val tourId = readNextInt("Enter Tour ID: ")
+
+    if (tourService.findTourById(tourId) == null) {
+        println("Tour not found")
+        return
+    }
+
+    listVenues()
+    val venueId = readNextInt("Enter Venue ID: ")
+
+    val venue = venueService.findVenueById(venueId)
+
+    if (venue == null) {
+        println("Venue not found")
+        return
+    }
+
+    if (tourStopService.findTourStop(tourId, venueId) != null) {
+        println("This venue is already assigned to this tour.")
+        return
+    }
+
+    println("Venue capacity: ${venue.capacity}")
+
+    val ticketsSold = readNextInt("Tickets sold: ")
+    val ticketPrice = readNextDouble("Ticket price (€): ")
+
+    val tourStop = TourStop(
+        tourId,
+        venueId,
+        ticketsSold,
+        ticketPrice,
+    )
+
+    if (tourStopService.addTourStop(tourStop)) {
+        println("Venue successfully assigned to tour")
+    } else {
+        println("Invalid ticket sales or ticket price")
+    }
+}
+
+fun displayTourStop(tourStop: TourStop) {
+    val tour = tourService.findTourById(tourStop.tourId)
+    val venue = venueService.findVenueById(tourStop.venueId)
+
+    println(
+        "Tour: ${tour?.tourName} (ID: ${tourStop.tourId}) | " +
+                "Venue: ${venue?.name} (ID: ${tourStop.venueId}) | " +
+                "Tickets Sold: ${tourStop.ticketsSold} | " +
+                "Ticket Price: €${tourStop.ticketPrice}"
+    )
+}
+
+fun listTourStops() {
+    if (tourStopService.numberOfTourStops() == 0) {
+        println("No tour stops stored")
+        return
+    }
+
+    println("All Tour Stops:")
+
+    tourStopService.getTourStops().forEach {
+        displayTourStop(it)
+    }
+}
+
+fun listVenuesForTour() {
+    if (tourService.numberOfTours() == 0) {
+        println("No tours stored")
+        return
+    }
+
+    listTours()
+
+    val tourId = readNextInt("Enter Tour ID: ")
+    val tour = tourService.findTourById(tourId)
+
+    if (tour == null) {
+        println("Tour not found")
+        return
+    }
+
+    val stops = tourStopService.getStopsForTour(tourId)
+
+    if (stops.isEmpty()) {
+        println("No venues assigned to this tour")
+    } else {
+        println("Venues for ${tour.tourName}:")
+
+        stops.forEach {
+            displayTourStop(it)
+        }
+    }
+}
+
+fun listToursForVenue() {
+    if (venueService.numberOfVenues() == 0) {
+        println("No venues stored")
+        return
+    }
+
+    listVenues()
+
+    val venueId = readNextInt("Enter Venue ID: ")
+    val venue = venueService.findVenueById(venueId)
+
+    if (venue == null) {
+        println("Venue not found")
+        return
+    }
+
+    val stops = tourStopService.getStopsForVenue(venueId)
+
+    if (stops.isEmpty()) {
+        println("No tours assigned to this venue")
+    } else {
+        println("Tours visiting ${venue.name}:")
+
+        stops.forEach {
+            displayTourStop(it)
+        }
+    }
+}
+
+fun updateTourStop() {
+    listTourStops()
+
+    if (tourStopService.numberOfTourStops() == 0) {
+        return
+    }
+
+    val tourId = readNextInt("Enter Tour ID: ")
+    val venueId = readNextInt("Enter Venue ID: ")
+
+    if (tourStopService.findTourStop(tourId, venueId) == null) {
+        println("Tour stop not found")
+        return
+    }
+
+    val ticketsSold = readNextInt("Updated tickets sold: ")
+    val ticketPrice = readNextDouble("Updated ticket price (€): ")
+
+    if (tourStopService.updateTourStop(
+            tourId,
+            venueId,
+            ticketsSold,
+            ticketPrice,
+        )
+    ) {
+        println("Tour stop updated")
+    } else {
+        println("Invalid ticket sales or ticket price")
+    }
+}
+
+fun deleteTourStop() {
+    listTourStops()
+
+    if (tourStopService.numberOfTourStops() == 0) {
+        return
+    }
+
+    val tourId = readNextInt("Enter Tour ID: ")
+    val venueId = readNextInt("Enter Venue ID: ")
+
+    if (tourStopService.deleteTourStop(tourId, venueId)) {
+        println("Tour stop removed")
+    } else {
+        println("Tour stop not found")
+    }
+}
+
