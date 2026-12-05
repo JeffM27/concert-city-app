@@ -1,8 +1,8 @@
-# TourManager
+# Tour-Venue App
 
 ## Project Overview
 
-TourManager is a Kotlin console application designed to manage concert tours and venues using a many-to-many relationship.
+Tour-Venue App is a Kotlin console application designed to manage concert tours and venues using a many-to-many relationship.
 
 ## Planned Features
 
