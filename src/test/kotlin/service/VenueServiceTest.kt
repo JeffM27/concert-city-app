@@ -1,0 +1,129 @@
+package service
+
+import model.Venue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.*
+
+class VenueServiceTest {
+
+    private lateinit var venueService: VenueService
+    private lateinit var crokePark: Venue
+    private lateinit var avivaStadium: Venue
+
+    @BeforeEach
+    fun setup() {
+        venueService = VenueService()
+
+        crokePark = Venue(
+            0, "Croke Park", "Ireland", "Dublin",
+            592713, 82300, 150000.0
+        )
+
+        avivaStadium = Venue(
+            0, "Aviva Stadium", "Ireland", "Dublin",
+            592713, 51700, 100000.0
+        )
+    }
+
+    @Test
+    fun `adding a venue increases the number of venues`() {
+        venueService.addVenue(crokePark)
+
+        assertEquals(1, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `adding multiple venues assigns unique IDs`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        assertEquals(2, venueService.numberOfVenues())
+        assertNotEquals(crokePark.id, avivaStadium.id)
+    }
+
+    @Test
+    fun `listing venues returns all stored venues`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        assertEquals(2, venueService.getVenues().size)
+        assertTrue(venueService.getVenues().contains(crokePark))
+        assertTrue(venueService.getVenues().contains(avivaStadium))
+    }
+
+    @Test
+    fun `listing an empty venue collection returns an empty list`() {
+        assertTrue(venueService.getVenues().isEmpty())
+    }
+
+    @Test
+    fun `finding a venue with a valid ID returns the venue`() {
+        venueService.addVenue(crokePark)
+
+        assertEquals(
+            crokePark,
+            venueService.findVenueById(crokePark.id)
+        )
+    }
+
+    @Test
+    fun `finding a venue with an invalid ID returns null`() {
+        venueService.addVenue(crokePark)
+
+        assertNull(venueService.findVenueById(999))
+    }
+
+    @Test
+    fun `finding a venue in an empty list returns null`() {
+        assertNull(venueService.findVenueById(0))
+    }
+
+    @Test
+    fun `deleting a venue with a valid ID returns true`() {
+        venueService.addVenue(crokePark)
+
+        assertTrue(venueService.deleteVenue(crokePark.id))
+        assertEquals(0, venueService.numberOfVenues())
+        assertNull(venueService.findVenueById(crokePark.id))
+    }
+
+    @Test
+    fun `deleting a venue with an invalid ID returns false`() {
+        venueService.addVenue(crokePark)
+
+        assertFalse(venueService.deleteVenue(999))
+        assertEquals(1, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `deleting a venue from an empty list returns false`() {
+        assertFalse(venueService.deleteVenue(0))
+    }
+
+    @Test
+    fun `deleting one venue does not remove other venues`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        venueService.deleteVenue(crokePark.id)
+
+        assertEquals(1, venueService.numberOfVenues())
+        assertEquals(
+            avivaStadium,
+            venueService.findVenueById(avivaStadium.id)
+        )
+    }
+
+    @Test
+    fun `deleted venue IDs are not reused`() {
+        venueService.addVenue(crokePark)
+
+        val deletedId = crokePark.id
+
+        venueService.deleteVenue(deletedId)
+        venueService.addVenue(avivaStadium)
+
+        assertNotEquals(deletedId, avivaStadium.id)
+    }
+}

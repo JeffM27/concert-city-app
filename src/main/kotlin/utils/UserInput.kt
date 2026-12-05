@@ -30,3 +30,17 @@ fun readNextBoolean(prompt: String = ""): Boolean {
         }
     }
 }
+
+fun readNextDouble(prompt: String = ""): Double {
+    while (true) {
+        print(prompt)
+
+        val value = readln().trim().toDoubleOrNull()
+
+        if (value != null && value.isFinite()) {
+            return value
+        }
+
+        println("Please enter a valid number.")
+    }
+}
