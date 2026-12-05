@@ -46,4 +46,57 @@ class TourStopService(
         tourStops.filter { it.venueId == venueId }
 
     fun numberOfTourStops(): Int = tourStops.size
+
+    fun updateTourStop(
+        tourId: Int,
+        venueId: Int,
+        ticketsSold: Int,
+        ticketPrice: Double,
+    ): Boolean {
+        val tourStop = findTourStop(tourId, venueId)
+            ?: return false
+
+        val venue = venueService.findVenueById(venueId)
+            ?: return false
+
+        if (tourService.findTourById(tourId) == null) {
+            return false
+        }
+
+        if (ticketsSold < 0 ||
+            ticketsSold > venue.capacity ||
+            ticketPrice < 0 ||
+            !ticketPrice.isFinite()
+        ) {
+            return false
+        }
+
+        tourStop.ticketsSold = ticketsSold
+        tourStop.ticketPrice = ticketPrice
+
+        return true
+    }
+
+    fun deleteTourStop(tourId: Int, venueId: Int): Boolean =
+        tourStops.removeIf {
+            it.tourId == tourId && it.venueId == venueId
+        }
+
+    fun deleteStopsForTour(tourId: Int): Boolean =
+        tourStops.removeIf { it.tourId == tourId }
+
+    fun deleteStopsForVenue(venueId: Int): Boolean =
+        tourStops.removeIf { it.venueId == venueId }
+
+    fun canUpdateVenueCapacity(
+        venueId: Int,
+        newCapacity: Int,
+    ): Boolean {
+        return !(newCapacity <= 0 ||
+                venueService.findVenueById(venueId) == null) && getStopsForVenue(venueId).all {
+            it.ticketsSold <= newCapacity
+        }
+    }
+
+
 }
