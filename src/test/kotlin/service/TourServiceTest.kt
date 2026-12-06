@@ -207,4 +207,125 @@ class TourServiceTest {
 
         assertNotEquals(deletedId, coldplayTour.id)
     }
+
+    @Test
+    fun `searching by tour name returns partial case insensitive matches`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+        tourService.addTour(divideTour)
+
+        val results = tourService.searchByTourName("tour")
+
+        assertEquals(2, results.size)
+        assertTrue(results.contains(erasTour))
+        assertTrue(results.contains(divideTour))
+    }
+
+    @Test
+    fun `searching for an unknown tour name returns an empty list`() {
+        tourService.addTour(erasTour)
+
+        assertTrue(
+            tourService.searchByTourName("Unknown").isEmpty()
+        )
+    }
+
+    @Test
+    fun `searching by artist returns partial case insensitive matches`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+
+        val results = tourService.searchByArtist("taylor")
+
+        assertEquals(1, results.size)
+        assertTrue(results.contains(erasTour))
+    }
+
+    @Test
+    fun `searching for an unknown artist returns an empty list`() {
+        tourService.addTour(erasTour)
+
+        assertTrue(
+            tourService.searchByArtist("Unknown").isEmpty()
+        )
+    }
+
+    @Test
+    fun `filtering by genre returns matching tours`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(coldplayTour)
+        tourService.addTour(divideTour)
+
+        val results = tourService.filterByGenre("pop")
+
+        assertEquals(2, results.size)
+        assertTrue(results.contains(erasTour))
+        assertTrue(results.contains(divideTour))
+    }
+
+    @Test
+    fun `filtering by an unknown genre returns an empty list`() {
+        tourService.addTour(erasTour)
+
+        assertTrue(
+            tourService.filterByGenre("Unknown").isEmpty()
+        )
+    }
+
+    @Test
+    fun `filtering by year returns matching tours`() {
+        tourService.addTour(erasTour)
+        tourService.addTour(divideTour)
+
+        val results = tourService.filterByYear(2024)
+
+        assertEquals(1, results.size)
+        assertTrue(results.contains(erasTour))
+    }
+
+    @Test
+    fun `filtering by an unmatched year returns an empty list`() {
+        tourService.addTour(erasTour)
+
+        assertTrue(
+            tourService.filterByYear(1900).isEmpty()
+        )
+    }
+
+    @Test
+    fun `filtering by active touring status returns active tours`() {
+        coldplayTour.isCurrentlyTouring = true
+        erasTour.isCurrentlyTouring = false
+
+        tourService.addTour(coldplayTour)
+        tourService.addTour(erasTour)
+
+        val results = tourService.filterByTouringStatus(true)
+
+        assertEquals(1, results.size)
+        assertTrue(results.contains(coldplayTour))
+    }
+
+    @Test
+    fun `filtering by inactive touring status returns inactive tours`() {
+        coldplayTour.isCurrentlyTouring = true
+        erasTour.isCurrentlyTouring = false
+
+        tourService.addTour(coldplayTour)
+        tourService.addTour(erasTour)
+
+        val results = tourService.filterByTouringStatus(false)
+
+        assertEquals(1, results.size)
+        assertTrue(results.contains(erasTour))
+    }
+
+    @Test
+    fun `searching and filtering an empty tour collection returns empty lists`() {
+        assertTrue(tourService.searchByTourName("Tour").isEmpty())
+        assertTrue(tourService.searchByArtist("Taylor").isEmpty())
+        assertTrue(tourService.filterByGenre("Pop").isEmpty())
+        assertTrue(tourService.filterByYear(2024).isEmpty())
+        assertTrue(tourService.filterByTouringStatus(true).isEmpty())
+    }
 }

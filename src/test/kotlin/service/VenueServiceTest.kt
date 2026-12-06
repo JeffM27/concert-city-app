@@ -197,4 +197,73 @@ class VenueServiceTest {
 
         assertNotEquals(deletedId, avivaStadium.id)
     }
+
+    @Test
+    fun `searching by venue name returns partial case insensitive matches`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        val results = venueService.searchByVenueName("croke")
+
+        assertEquals(1, results.size)
+        assertTrue(results.contains(crokePark))
+    }
+
+    @Test
+    fun `searching for an unknown venue returns an empty list`() {
+        venueService.addVenue(crokePark)
+
+        assertTrue(
+            venueService.searchByVenueName("Unknown").isEmpty()
+        )
+    }
+
+    @Test
+    fun `filtering by city returns matching venues`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        val results = venueService.filterByCity("dublin")
+
+        assertEquals(2, results.size)
+        assertTrue(results.contains(crokePark))
+        assertTrue(results.contains(avivaStadium))
+    }
+
+    @Test
+    fun `filtering by an unmatched city returns an empty list`() {
+        venueService.addVenue(crokePark)
+
+        assertTrue(
+            venueService.filterByCity("London").isEmpty()
+        )
+    }
+
+    @Test
+    fun `filtering by country returns matching venues`() {
+        venueService.addVenue(crokePark)
+        venueService.addVenue(avivaStadium)
+
+        val results = venueService.filterByCountry("ireland")
+
+        assertEquals(2, results.size)
+        assertTrue(results.contains(crokePark))
+        assertTrue(results.contains(avivaStadium))
+    }
+
+    @Test
+    fun `filtering by an unmatched country returns an empty list`() {
+        venueService.addVenue(crokePark)
+
+        assertTrue(
+            venueService.filterByCountry("France").isEmpty()
+        )
+    }
+
+    @Test
+    fun `searching and filtering an empty venue collection returns empty lists`() {
+        assertTrue(venueService.searchByVenueName("Croke").isEmpty())
+        assertTrue(venueService.filterByCity("Dublin").isEmpty())
+        assertTrue(venueService.filterByCountry("Ireland").isEmpty())
+    }
 }
