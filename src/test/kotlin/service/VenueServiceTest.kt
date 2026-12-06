@@ -80,6 +80,77 @@ class VenueServiceTest {
     }
 
     @Test
+    fun `updating a venue with a valid ID returns true`() {
+        venueService.addVenue(crokePark)
+
+        val updatedVenue = crokePark.copy(
+            capacity = 85000,
+            costPerSetup = 175000.0
+        )
+
+        assertTrue(
+            venueService.updateVenue(crokePark.id, updatedVenue)
+        )
+
+        assertEquals(
+            updatedVenue,
+            venueService.findVenueById(crokePark.id)
+        )
+    }
+
+    @Test
+    fun `updating a venue preserves its original ID`() {
+        venueService.addVenue(crokePark)
+
+        val originalId = crokePark.id
+
+        val updatedVenue = crokePark.copy(
+            id = 999,
+            capacity = 85000
+        )
+
+        assertTrue(
+            venueService.updateVenue(originalId, updatedVenue)
+        )
+
+        assertEquals(
+            originalId,
+            venueService.findVenueById(originalId)?.id
+        )
+
+        assertNull(venueService.findVenueById(999))
+    }
+
+    @Test
+    fun `updating a venue with an invalid ID returns false`() {
+        venueService.addVenue(crokePark)
+
+        val updatedVenue = crokePark.copy(
+            capacity = 85000
+        )
+
+        assertFalse(
+            venueService.updateVenue(999, updatedVenue)
+        )
+
+        assertEquals(1, venueService.numberOfVenues())
+
+        assertEquals(
+            crokePark,
+            venueService.findVenueById(crokePark.id)
+        )
+    }
+
+    @Test
+    fun `updating a venue in an empty list returns false`() {
+        assertFalse(
+            venueService.updateVenue(0, crokePark)
+        )
+
+        assertEquals(0, venueService.numberOfVenues())
+    }
+
+    @Test
     fun `deleting a venue with a valid ID returns true`() {
         venueService.addVenue(crokePark)
 
