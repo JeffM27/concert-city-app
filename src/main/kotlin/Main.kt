@@ -8,10 +8,12 @@ import service.VenueService
 import utils.readNextDouble
 import model.TourStop
 import service.TourStopService
+import service.ReportService
 
 val tourService = TourService()
 val venueService = VenueService()
 val tourStopService = TourStopService(tourService, venueService)
+val reportService = ReportService(tourService, venueService, tourStopService)
 
 fun tourMenu(): Int {
     print(
@@ -126,6 +128,38 @@ fun runTourStopMenu() {
     } while (input != 0)
 }
 
+fun reportsMenu(): Int {
+    print(
+        """
+        > ------------------------------------
+        > |          REPORTS MENU            |
+        > ------------------------------------
+        > | 1) Tour Stop Report              |
+        > | 2) Overall Tour Report           |
+        > ------------------------------------
+        > | 0) Return to Main Menu           |
+        > ------------------------------------
+        """.trimMargin(">"),
+    )
+
+    return readNextInt("\n==>> ")
+}
+
+fun runReportsMenu() {
+    var input: Int
+
+    do {
+        input = reportsMenu()
+
+        when (input) {
+            1 -> tourStopReport()
+            2 -> overallTourReport()
+            0 -> println("Returning to Main Menu")
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
+}
+
 fun mainMenu(): Int {
     print(
         """
@@ -135,6 +169,7 @@ fun mainMenu(): Int {
         > | 1) Manage Tours            |
         > | 2) Manage Venues           |
         > | 3) Manage Tour Stops       |
+        > | 4) Reports                 |
         > ------------------------------
         > | 0) Exit                    |
         > ------------------------------
@@ -154,6 +189,7 @@ fun runMenu() {
             1 -> runTourMenu()
             2 -> runVenueMenu()
             3 -> runTourStopMenu()
+            4 -> runReportsMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -559,3 +595,71 @@ fun deleteTourStop() {
     }
 }
 
+fun tourStopReport() {
+    listTourStops()
+
+    if (tourStopService.numberOfTourStops() == 0) {
+        return
+    }
+
+    val tourId = readNextInt("Enter Tour ID: ")
+    val venueId = readNextInt("Enter Venue ID: ")
+
+    val stop = tourStopService.findTourStop(tourId, venueId)
+
+    if (stop == null) {
+        println("Tour stop not found")
+        return
+    }
+
+    val revenue = reportService.calculateRevenue(stop)
+    val setupCost = reportService.calculateSetupCost(stop)
+    val profit = reportService.calculateProfit(stop)
+    val occupancy = reportService.calculateOccupancy(stop)
+
+    println("\n--- Tour Stop Report ---")
+
+    displayTourStop(stop)
+
+    println("Ticket Revenue: €%,.2f".format(revenue))
+    println("Setup Cost: €%,.2f".format(setupCost))
+    println("Estimated Profit/Loss: €%,.2f".format(profit))
+    println("Venue Occupancy: %,.2f%%".format(occupancy))
+}
+
+fun overallTourReport() {
+    listTours()
+
+    if (tourService.numberOfTours() == 0) {
+        return
+    }
+
+    val tourId = readNextInt("Enter Tour ID: ")
+    val tour = tourService.findTourById(tourId)
+
+    if (tour == null) {
+        println("Tour not found")
+        return
+    }
+
+    val stops = tourStopService.getStopsForTour(tourId)
+
+    if (stops.isEmpty()) {
+        println("No tour stops assigned to this tour")
+        return
+    }
+
+    val ticketsSold = reportService.calculateTourTicketSales(tourId)
+    val revenue = reportService.calculateTourRevenue(tourId)
+    val setupCosts = reportService.calculateTourSetupCosts(tourId)
+    val profit = reportService.calculateTourProfit(tourId)
+
+    println("\n--- Overall Tour Report ---")
+    println("Tour: ${tour.tourName}")
+    println("Artist: ${tour.artist}")
+    println("Number of Tour Stops: ${stops.size}")
+    println("Total Tickets Sold: $ticketsSold")
+    println("Total Revenue: €%,.2f".format(revenue))
+    println("Total Setup Costs: €%,.2f".format(setupCosts))
+    println("Estimated Profit/Loss: €%,.2f".format(profit))
+}
