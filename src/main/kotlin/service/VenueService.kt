@@ -38,4 +38,19 @@ class VenueService {
         venues.removeIf { it.id == id }
 
     fun numberOfVenues(): Int = venues.size
+
+    fun searchByVenueName(searchString: String): List<Venue> =
+        venues.filter {
+            it.name.contains(searchString, ignoreCase = true)
+        }
+
+    fun filterByCity(city: String): List<Venue> =
+        venues.filter {
+            it.city.equals(city, ignoreCase = true)
+        }
+
+    fun filterByCountry(country: String): List<Venue> =
+        venues.filter {
+            it.country.equals(country, ignoreCase = true)
+        }
 }

@@ -36,4 +36,27 @@ class TourService {
     fun deleteTour(id: Int): Boolean = tours.removeIf { it.id == id }
 
     fun numberOfTours(): Int = tours.size
+
+    fun searchByTourName(searchString: String): List<Tour> =
+        tours.filter {
+            it.tourName.contains(searchString, ignoreCase = true)
+        }
+
+    fun searchByArtist(searchString: String): List<Tour> =
+        tours.filter {
+            it.artist.contains(searchString, ignoreCase = true)
+        }
+
+    fun filterByGenre(genre: String): List<Tour> =
+        tours.filter {
+            it.genre.equals(genre, ignoreCase = true)
+        }
+
+    fun filterByYear(year: Int): List<Tour> =
+        tours.filter { it.tourYear == year }
+
+    fun filterByTouringStatus(isCurrentlyTouring: Boolean): List<Tour> =
+        tours.filter {
+            it.isCurrentlyTouring == isCurrentlyTouring
+        }
 }
