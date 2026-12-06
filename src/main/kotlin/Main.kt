@@ -160,6 +160,30 @@ fun runReportsMenu() {
     } while (input != 0)
 }
 
+fun searchMenu(): Int {
+    print(
+        """
+        > ------------------------------------
+        > |       SEARCH AND FILTER          |
+        > ------------------------------------
+        > | 1) Search Tours by Name          |
+        > | 2) Search Tours by Artist        |
+        > | 3) Filter Tours by Genre         |
+        > | 4) Filter Tours by Year          |
+        > | 5) Filter Tours by Status        |
+        > ------------------------------------
+        > | 6) Search Venues by Name         |
+        > | 7) Filter Venues by City         |
+        > | 8) Filter Venues by Country      |
+        > ------------------------------------
+        > | 0) Return to Main Menu           |
+        > ------------------------------------
+        """.trimMargin(">"),
+    )
+
+    return readNextInt("\n==>> ")
+}
+
 fun mainMenu(): Int {
     print(
         """
@@ -170,6 +194,7 @@ fun mainMenu(): Int {
         > | 2) Manage Venues           |
         > | 3) Manage Tour Stops       |
         > | 4) Reports                 |
+        > | 5) Search and Filter       |
         > ------------------------------
         > | 0) Exit                    |
         > ------------------------------
@@ -190,6 +215,7 @@ fun runMenu() {
             2 -> runVenueMenu()
             3 -> runTourStopMenu()
             4 -> runReportsMenu()
+            5 -> runSearchMenu()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -662,4 +688,108 @@ fun overallTourReport() {
     println("Total Revenue: €%,.2f".format(revenue))
     println("Total Setup Costs: €%,.2f".format(setupCosts))
     println("Estimated Profit/Loss: €%,.2f".format(profit))
+}
+
+fun displayTourResults(results: List<Tour>) {
+    if (results.isEmpty()) {
+        println("No matching tours found")
+    } else {
+        println("\nMatching Tours (${results.size}):")
+        results.forEach { println(it) }
+    }
+}
+
+fun displayVenueResults(results: List<Venue>) {
+    if (results.isEmpty()) {
+        println("No matching venues found")
+    } else {
+        println("\nMatching Venues (${results.size}):")
+        results.forEach { println(it) }
+    }
+}
+
+fun readSearchText(prompt: String): String {
+    var searchText: String
+
+    do {
+        searchText = readNextLine(prompt).trim()
+
+        if (searchText.isBlank()) {
+            println("Search text cannot be empty")
+        }
+    } while (searchText.isBlank())
+
+    return searchText
+}
+
+fun runSearchMenu() {
+    var input: Int
+
+    do {
+        input = searchMenu()
+
+        when (input) {
+            1 -> {
+                val name = readSearchText("Enter tour name: ")
+                displayTourResults(
+                    tourService.searchByTourName(name)
+                )
+            }
+
+            2 -> {
+                val artist = readSearchText("Enter artist: ")
+                displayTourResults(
+                    tourService.searchByArtist(artist)
+                )
+            }
+
+            3 -> {
+                val genre = readSearchText("Enter genre: ")
+                displayTourResults(
+                    tourService.filterByGenre(genre)
+                )
+            }
+
+            4 -> {
+                val year = readNextInt("Enter tour year: ")
+                displayTourResults(
+                    tourService.filterByYear(year)
+                )
+            }
+
+            5 -> {
+                val status = readNextBoolean(
+                    "Currently touring (y/n): "
+                )
+                displayTourResults(
+                    tourService.filterByTouringStatus(status)
+                )
+            }
+
+            6 -> {
+                val name = readSearchText("Enter venue name: ")
+                displayVenueResults(
+                    venueService.searchByVenueName(name)
+                )
+            }
+
+            7 -> {
+                val city = readSearchText("Enter city: ")
+                displayVenueResults(
+                    venueService.filterByCity(city)
+                )
+            }
+
+            8 -> {
+                val country = readSearchText("Enter country: ")
+                displayVenueResults(
+                    venueService.filterByCountry(country)
+                )
+            }
+
+            0 -> println("Returning to Main Menu")
+
+            else -> println("Invalid Option")
+        }
+    } while (input != 0)
 }
