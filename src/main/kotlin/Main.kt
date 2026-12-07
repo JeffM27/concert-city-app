@@ -9,11 +9,28 @@ import utils.readNextDouble
 import model.TourStop
 import service.TourStopService
 import service.ReportService
+import persistence.XMLSerializer
+import java.io.File
 
-val tourService = TourService()
-val venueService = VenueService()
-val tourStopService = TourStopService(tourService, venueService)
-val reportService = ReportService(tourService, venueService, tourStopService)
+val tourService = TourService(
+    XMLSerializer(File("tours.xml")),
+)
+
+val venueService = VenueService(
+    XMLSerializer(File("venues.xml")),
+)
+
+val tourStopService = TourStopService(
+    tourService,
+    venueService,
+    XMLSerializer(File("tourstops.xml")),
+)
+
+val reportService = ReportService(
+    tourService,
+    venueService,
+    tourStopService,
+)
 
 fun tourMenu(): Int {
     print(
@@ -195,6 +212,8 @@ fun mainMenu(): Int {
         > | 3) Manage Tour Stops       |
         > | 4) Reports                 |
         > | 5) Search and Filter       |
+        > | 6) Save Data               |
+        > | 7) Load Data               |
         > ------------------------------
         > | 0) Exit                    |
         > ------------------------------
@@ -216,6 +235,8 @@ fun runMenu() {
             3 -> runTourStopMenu()
             4 -> runReportsMenu()
             5 -> runSearchMenu()
+            6 -> saveData()
+            7 -> loadData()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -792,4 +813,37 @@ fun runSearchMenu() {
             else -> println("Invalid Option")
         }
     } while (input != 0)
+}
+
+fun saveData() {
+    try {
+        tourService.store()
+        venueService.store()
+        tourStopService.store()
+
+        println("Data saved successfully")
+    } catch (e: Exception) {
+        println("Error saving data: ${e.message}")
+    }
+}
+
+fun loadData() {
+    if (!File("tours.xml").exists() ||
+        !File("venues.xml").exists() ||
+        !File("tourstops.xml").exists()
+    ) {
+        println("No complete saved dataset found")
+        return
+    }
+
+    try {
+        tourService.load()
+        venueService.load()
+        tourStopService.load()
+
+        println("Data loaded successfully")
+    } catch (e: Exception) {
+        println("Error loading data: ${e.message}")
+        println("Data may have been partially loaded")
+    }
 }
