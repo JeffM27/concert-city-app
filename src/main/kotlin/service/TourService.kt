@@ -6,7 +6,6 @@ import persistence.Serializer
 class TourService(
     private val serializer: Serializer? = null,
 ) {
-
     private var tours = ArrayList<Tour>()
     private var lastId = 0
 
@@ -64,8 +63,7 @@ class TourService(
             it.genre.equals(genre, ignoreCase = true)
         }
 
-    fun filterByYear(year: Int): List<Tour> =
-        tours.filter { it.tourYear == year }
+    fun filterByYear(year: Int): List<Tour> = tours.filter { it.tourYear == year }
 
     fun filterByTouringStatus(isCurrentlyTouring: Boolean): List<Tour> =
         tours.filter {
@@ -87,7 +85,7 @@ class TourService(
 
     private fun isValidTour(tour: Tour): Boolean =
         tour.tourName.isNotBlank() &&
-                tour.artist.isNotBlank() &&
-                tour.genre.isNotBlank() &&
-                tour.tourYear > 0
+            tour.artist.isNotBlank() &&
+            tour.genre.isNotBlank() &&
+            tour.tourYear > 0
 }

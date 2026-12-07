@@ -36,16 +36,17 @@ class TourStopService(
 
     fun getTourStops(): List<TourStop> = tourStops
 
-    fun findTourStop(tourId: Int, venueId: Int): TourStop? =
+    fun findTourStop(
+        tourId: Int,
+        venueId: Int,
+    ): TourStop? =
         tourStops.find {
             it.tourId == tourId && it.venueId == venueId
         }
 
-    fun getStopsForTour(tourId: Int): List<TourStop> =
-        tourStops.filter { it.tourId == tourId }
+    fun getStopsForTour(tourId: Int): List<TourStop> = tourStops.filter { it.tourId == tourId }
 
-    fun getStopsForVenue(venueId: Int): List<TourStop> =
-        tourStops.filter { it.venueId == venueId }
+    fun getStopsForVenue(venueId: Int): List<TourStop> = tourStops.filter { it.venueId == venueId }
 
     fun numberOfTourStops(): Int = tourStops.size
 
@@ -55,11 +56,13 @@ class TourStopService(
         ticketsSold: Int,
         ticketPrice: Double,
     ): Boolean {
-        val tourStop = findTourStop(tourId, venueId)
-            ?: return false
+        val tourStop =
+            findTourStop(tourId, venueId)
+                ?: return false
 
-        val venue = venueService.findVenueById(venueId)
-            ?: return false
+        val venue =
+            venueService.findVenueById(venueId)
+                ?: return false
 
         if (tourService.findTourById(tourId) == null) {
             return false
@@ -79,26 +82,29 @@ class TourStopService(
         return true
     }
 
-    fun deleteTourStop(tourId: Int, venueId: Int): Boolean =
+    fun deleteTourStop(
+        tourId: Int,
+        venueId: Int,
+    ): Boolean =
         tourStops.removeIf {
             it.tourId == tourId && it.venueId == venueId
         }
 
-    fun deleteStopsForTour(tourId: Int): Boolean =
-        tourStops.removeIf { it.tourId == tourId }
+    fun deleteStopsForTour(tourId: Int): Boolean = tourStops.removeIf { it.tourId == tourId }
 
-    fun deleteStopsForVenue(venueId: Int): Boolean =
-        tourStops.removeIf { it.venueId == venueId }
+    fun deleteStopsForVenue(venueId: Int): Boolean = tourStops.removeIf { it.venueId == venueId }
 
     fun canUpdateVenueCapacity(
         venueId: Int,
         newCapacity: Int,
-    ): Boolean {
-        return !(newCapacity <= 0 ||
-                venueService.findVenueById(venueId) == null) && getStopsForVenue(venueId).all {
-            it.ticketsSold <= newCapacity
-        }
-    }
+    ): Boolean =
+        !(
+            newCapacity <= 0 ||
+                venueService.findVenueById(venueId) == null
+        ) &&
+            getStopsForVenue(venueId).all {
+                it.ticketsSold <= newCapacity
+            }
 
     fun store() {
         serializer?.write(tourStops)
@@ -114,5 +120,4 @@ class TourStopService(
             addTourStop(it)
         }
     }
-
 }

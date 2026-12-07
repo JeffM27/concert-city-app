@@ -1,12 +1,15 @@
 package service
 
 import model.Tour
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
 
 class TourServiceTest {
-
     private lateinit var tourService: TourService
     private lateinit var erasTour: Tour
     private lateinit var coldplayTour: Tour
@@ -16,20 +19,35 @@ class TourServiceTest {
     fun setup() {
         tourService = TourService()
 
-        erasTour = Tour(
-            0, "The Eras Tour", "Taylor Swift",
-            "Pop", 2024, false
-        )
+        erasTour =
+            Tour(
+                0,
+                "The Eras Tour",
+                "Taylor Swift",
+                "Pop",
+                2024,
+                false,
+            )
 
-        coldplayTour = Tour(
-            0, "Music of the Spheres", "Coldplay",
-            "Rock", 2025, false
-        )
+        coldplayTour =
+            Tour(
+                0,
+                "Music of the Spheres",
+                "Coldplay",
+                "Rock",
+                2025,
+                false,
+            )
 
-        divideTour = Tour(
-            0, "Divide Tour", "Ed Sheeran",
-            "Pop", 2019, false
-        )
+        divideTour =
+            Tour(
+                0,
+                "Divide Tour",
+                "Ed Sheeran",
+                "Pop",
+                2019,
+                false,
+            )
     }
 
     @Test
@@ -93,7 +111,7 @@ class TourServiceTest {
 
         assertEquals(
             erasTour,
-            tourService.findTourById(erasTour.id)
+            tourService.findTourById(erasTour.id),
         )
     }
 
@@ -113,18 +131,23 @@ class TourServiceTest {
     fun `updating a tour with a valid ID returns true`() {
         tourService.addTour(erasTour)
 
-        val updated = Tour(
-            0, "The Eras Tour Updated", "Taylor Swift",
-            "Pop", 2025, true
-        )
+        val updated =
+            Tour(
+                0,
+                "The Eras Tour Updated",
+                "Taylor Swift",
+                "Pop",
+                2025,
+                true,
+            )
 
         assertTrue(
-            tourService.updateTour(erasTour.id, updated)
+            tourService.updateTour(erasTour.id, updated),
         )
 
         assertEquals(
             updated,
-            tourService.findTourById(erasTour.id)
+            tourService.findTourById(erasTour.id),
         )
     }
 
@@ -139,7 +162,7 @@ class TourServiceTest {
 
         assertEquals(
             originalId,
-            tourService.findTourById(originalId)?.id
+            tourService.findTourById(originalId)?.id,
         )
     }
 
@@ -148,7 +171,7 @@ class TourServiceTest {
         tourService.addTour(erasTour)
 
         assertFalse(
-            tourService.updateTour(999, coldplayTour)
+            tourService.updateTour(999, coldplayTour),
         )
 
         assertEquals(erasTour, tourService.findTourById(erasTour.id))
@@ -192,7 +215,7 @@ class TourServiceTest {
         assertEquals(1, tourService.numberOfTours())
         assertEquals(
             coldplayTour,
-            tourService.findTourById(coldplayTour.id)
+            tourService.findTourById(coldplayTour.id),
         )
     }
 
@@ -226,7 +249,7 @@ class TourServiceTest {
         tourService.addTour(erasTour)
 
         assertTrue(
-            tourService.searchByTourName("Unknown").isEmpty()
+            tourService.searchByTourName("Unknown").isEmpty(),
         )
     }
 
@@ -246,7 +269,7 @@ class TourServiceTest {
         tourService.addTour(erasTour)
 
         assertTrue(
-            tourService.searchByArtist("Unknown").isEmpty()
+            tourService.searchByArtist("Unknown").isEmpty(),
         )
     }
 
@@ -268,7 +291,7 @@ class TourServiceTest {
         tourService.addTour(erasTour)
 
         assertTrue(
-            tourService.filterByGenre("Unknown").isEmpty()
+            tourService.filterByGenre("Unknown").isEmpty(),
         )
     }
 
@@ -288,7 +311,7 @@ class TourServiceTest {
         tourService.addTour(erasTour)
 
         assertTrue(
-            tourService.filterByYear(1900).isEmpty()
+            tourService.filterByYear(1900).isEmpty(),
         )
     }
 

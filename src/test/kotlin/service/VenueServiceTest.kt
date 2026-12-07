@@ -1,12 +1,15 @@
 package service
 
 import model.Venue
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
 
 class VenueServiceTest {
-
     private lateinit var venueService: VenueService
     private lateinit var crokePark: Venue
     private lateinit var avivaStadium: Venue
@@ -15,15 +18,27 @@ class VenueServiceTest {
     fun setup() {
         venueService = VenueService()
 
-        crokePark = Venue(
-            0, "Croke Park", "Ireland", "Dublin",
-            592713, 82300, 150000.0
-        )
+        crokePark =
+            Venue(
+                0,
+                "Croke Park",
+                "Ireland",
+                "Dublin",
+                592713,
+                82300,
+                150000.0,
+            )
 
-        avivaStadium = Venue(
-            0, "Aviva Stadium", "Ireland", "Dublin",
-            592713, 51700, 100000.0
-        )
+        avivaStadium =
+            Venue(
+                0,
+                "Aviva Stadium",
+                "Ireland",
+                "Dublin",
+                592713,
+                51700,
+                100000.0,
+            )
     }
 
     @Test
@@ -63,7 +78,7 @@ class VenueServiceTest {
 
         assertEquals(
             crokePark,
-            venueService.findVenueById(crokePark.id)
+            venueService.findVenueById(crokePark.id),
         )
     }
 
@@ -83,18 +98,19 @@ class VenueServiceTest {
     fun `updating a venue with a valid ID returns true`() {
         venueService.addVenue(crokePark)
 
-        val updatedVenue = crokePark.copy(
-            capacity = 85000,
-            costPerSetup = 175000.0
-        )
+        val updatedVenue =
+            crokePark.copy(
+                capacity = 85000,
+                costPerSetup = 175000.0,
+            )
 
         assertTrue(
-            venueService.updateVenue(crokePark.id, updatedVenue)
+            venueService.updateVenue(crokePark.id, updatedVenue),
         )
 
         assertEquals(
             updatedVenue,
-            venueService.findVenueById(crokePark.id)
+            venueService.findVenueById(crokePark.id),
         )
     }
 
@@ -104,18 +120,19 @@ class VenueServiceTest {
 
         val originalId = crokePark.id
 
-        val updatedVenue = crokePark.copy(
-            id = 999,
-            capacity = 85000
-        )
+        val updatedVenue =
+            crokePark.copy(
+                id = 999,
+                capacity = 85000,
+            )
 
         assertTrue(
-            venueService.updateVenue(originalId, updatedVenue)
+            venueService.updateVenue(originalId, updatedVenue),
         )
 
         assertEquals(
             originalId,
-            venueService.findVenueById(originalId)?.id
+            venueService.findVenueById(originalId)?.id,
         )
 
         assertNull(venueService.findVenueById(999))
@@ -125,26 +142,27 @@ class VenueServiceTest {
     fun `updating a venue with an invalid ID returns false`() {
         venueService.addVenue(crokePark)
 
-        val updatedVenue = crokePark.copy(
-            capacity = 85000
-        )
+        val updatedVenue =
+            crokePark.copy(
+                capacity = 85000,
+            )
 
         assertFalse(
-            venueService.updateVenue(999, updatedVenue)
+            venueService.updateVenue(999, updatedVenue),
         )
 
         assertEquals(1, venueService.numberOfVenues())
 
         assertEquals(
             crokePark,
-            venueService.findVenueById(crokePark.id)
+            venueService.findVenueById(crokePark.id),
         )
     }
 
     @Test
     fun `updating a venue in an empty list returns false`() {
         assertFalse(
-            venueService.updateVenue(0, crokePark)
+            venueService.updateVenue(0, crokePark),
         )
 
         assertEquals(0, venueService.numberOfVenues())
@@ -182,7 +200,7 @@ class VenueServiceTest {
         assertEquals(1, venueService.numberOfVenues())
         assertEquals(
             avivaStadium,
-            venueService.findVenueById(avivaStadium.id)
+            venueService.findVenueById(avivaStadium.id),
         )
     }
 
@@ -214,7 +232,7 @@ class VenueServiceTest {
         venueService.addVenue(crokePark)
 
         assertTrue(
-            venueService.searchByVenueName("Unknown").isEmpty()
+            venueService.searchByVenueName("Unknown").isEmpty(),
         )
     }
 
@@ -235,7 +253,7 @@ class VenueServiceTest {
         venueService.addVenue(crokePark)
 
         assertTrue(
-            venueService.filterByCity("London").isEmpty()
+            venueService.filterByCity("London").isEmpty(),
         )
     }
 
@@ -256,7 +274,7 @@ class VenueServiceTest {
         venueService.addVenue(crokePark)
 
         assertTrue(
-            venueService.filterByCountry("France").isEmpty()
+            venueService.filterByCountry("France").isEmpty(),
         )
     }
 
@@ -302,10 +320,10 @@ class VenueServiceTest {
     @Test
     fun `adding a venue with non finite setup cost is rejected`() {
         assertFalse(
-            venueService.addVenue(crokePark.copy(costPerSetup = Double.NaN))
+            venueService.addVenue(crokePark.copy(costPerSetup = Double.NaN)),
         )
         assertFalse(
-            venueService.addVenue(crokePark.copy(costPerSetup = Double.POSITIVE_INFINITY))
+            venueService.addVenue(crokePark.copy(costPerSetup = Double.POSITIVE_INFINITY)),
         )
     }
 

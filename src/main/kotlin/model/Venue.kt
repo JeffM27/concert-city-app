@@ -11,6 +11,6 @@ data class Venue(
 ) {
     override fun toString(): String =
         "$id: $name | City: $city | Country: $country | " +
-                "Population: $population | Capacity: $capacity | " +
-                "Setup Cost: €$costPerSetup\n"
+            "Population: $population | Capacity: $capacity | " +
+            "Setup Cost: €$costPerSetup\n"
 }

@@ -1,36 +1,40 @@
 import model.Tour
+import model.TourStop
+import model.Venue
+import persistence.XMLSerializer
+import service.ReportService
 import service.TourService
+import service.TourStopService
+import service.VenueService
 import utils.readNextBoolean
+import utils.readNextDouble
 import utils.readNextInt
 import utils.readNextLine
-import model.Venue
-import service.VenueService
-import utils.readNextDouble
-import model.TourStop
-import service.TourStopService
-import service.ReportService
-import persistence.XMLSerializer
 import java.io.File
 
-val tourService = TourService(
-    XMLSerializer(File("tours.xml")),
-)
+val tourService =
+    TourService(
+        XMLSerializer(File("tours.xml")),
+    )
 
-val venueService = VenueService(
-    XMLSerializer(File("venues.xml")),
-)
+val venueService =
+    VenueService(
+        XMLSerializer(File("venues.xml")),
+    )
 
-val tourStopService = TourStopService(
-    tourService,
-    venueService,
-    XMLSerializer(File("tourstops.xml")),
-)
+val tourStopService =
+    TourStopService(
+        tourService,
+        venueService,
+        XMLSerializer(File("tourstops.xml")),
+    )
 
-val reportService = ReportService(
-    tourService,
-    venueService,
-    tourStopService,
-)
+val reportService =
+    ReportService(
+        tourService,
+        venueService,
+        tourStopService,
+    )
 
 fun tourMenu(): Int {
     print(
@@ -295,21 +299,24 @@ fun updateTour() {
     val isCurrentlyTouring =
         readNextBoolean("Currently touring (y/n): ")
 
-    if (tourName.isBlank() || artist.isBlank() ||
-        genre.isBlank() || tourYear <= 0
+    if (tourName.isBlank() ||
+        artist.isBlank() ||
+        genre.isBlank() ||
+        tourYear <= 0
     ) {
         println("Invalid tour details.")
         return
     }
 
-    val updated = Tour(
-        id,
-        tourName,
-        artist,
-        genre,
-        tourYear,
-        isCurrentlyTouring,
-    )
+    val updated =
+        Tour(
+            id,
+            tourName,
+            artist,
+            genre,
+            tourYear,
+            isCurrentlyTouring,
+        )
 
     if (tourService.updateTour(id, updated)) {
         println("Tour updated successfully")
@@ -386,9 +393,12 @@ fun updateVenue() {
     val capacity = readNextInt("Venue capacity: ")
     val costPerSetup = readNextDouble("Setup cost (€): ")
 
-    if (name.isBlank() || country.isBlank() ||
-        city.isBlank() || population <= 0 ||
-        capacity <= 0 || costPerSetup < 0
+    if (name.isBlank() ||
+        country.isBlank() ||
+        city.isBlank() ||
+        population <= 0 ||
+        capacity <= 0 ||
+        costPerSetup < 0
     ) {
         println("Invalid venue details.")
         return
@@ -399,15 +409,16 @@ fun updateVenue() {
         return
     }
 
-    val updated = Venue(
-        id,
-        name,
-        country,
-        city,
-        population,
-        capacity,
-        costPerSetup,
-    )
+    val updated =
+        Venue(
+            id,
+            name,
+            country,
+            city,
+            population,
+            capacity,
+            costPerSetup,
+        )
 
     if (venueService.updateVenue(id, updated)) {
         println("Venue updated successfully")
@@ -470,12 +481,13 @@ fun addTourStop() {
     val ticketsSold = readNextInt("Tickets sold: ")
     val ticketPrice = readNextDouble("Ticket price (€): ")
 
-    val tourStop = TourStop(
-        tourId,
-        venueId,
-        ticketsSold,
-        ticketPrice,
-    )
+    val tourStop =
+        TourStop(
+            tourId,
+            venueId,
+            ticketsSold,
+            ticketPrice,
+        )
 
     if (tourStopService.addTourStop(tourStop)) {
         println("Venue successfully assigned to tour")
@@ -490,9 +502,9 @@ fun displayTourStop(tourStop: TourStop) {
 
     println(
         "Tour: ${tour?.tourName} (ID: ${tourStop.tourId}) | " +
-                "Venue: ${venue?.name} (ID: ${tourStop.venueId}) | " +
-                "Tickets Sold: ${tourStop.ticketsSold} | " +
-                "Ticket Price: €${tourStop.ticketPrice}"
+            "Venue: ${venue?.name} (ID: ${tourStop.venueId}) | " +
+            "Tickets Sold: ${tourStop.ticketsSold} | " +
+            "Ticket Price: €${tourStop.ticketPrice}",
     )
 }
 
@@ -726,58 +738,59 @@ fun runSearchMenu() {
             1 -> {
                 val name = readSearchText("Enter tour name: ")
                 displayTourResults(
-                    tourService.searchByTourName(name)
+                    tourService.searchByTourName(name),
                 )
             }
 
             2 -> {
                 val artist = readSearchText("Enter artist: ")
                 displayTourResults(
-                    tourService.searchByArtist(artist)
+                    tourService.searchByArtist(artist),
                 )
             }
 
             3 -> {
                 val genre = readSearchText("Enter genre: ")
                 displayTourResults(
-                    tourService.filterByGenre(genre)
+                    tourService.filterByGenre(genre),
                 )
             }
 
             4 -> {
                 val year = readNextInt("Enter tour year: ")
                 displayTourResults(
-                    tourService.filterByYear(year)
+                    tourService.filterByYear(year),
                 )
             }
 
             5 -> {
-                val status = readNextBoolean(
-                    "Currently touring (y/n): "
-                )
+                val status =
+                    readNextBoolean(
+                        "Currently touring (y/n): ",
+                    )
                 displayTourResults(
-                    tourService.filterByTouringStatus(status)
+                    tourService.filterByTouringStatus(status),
                 )
             }
 
             6 -> {
                 val name = readSearchText("Enter venue name: ")
                 displayVenueResults(
-                    venueService.searchByVenueName(name)
+                    venueService.searchByVenueName(name),
                 )
             }
 
             7 -> {
                 val city = readSearchText("Enter city: ")
                 displayVenueResults(
-                    venueService.filterByCity(city)
+                    venueService.filterByCity(city),
                 )
             }
 
             8 -> {
                 val country = readSearchText("Enter country: ")
                 displayVenueResults(
-                    venueService.filterByCountry(country)
+                    venueService.filterByCountry(country),
                 )
             }
 

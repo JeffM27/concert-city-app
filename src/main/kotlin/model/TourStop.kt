@@ -8,5 +8,5 @@ data class TourStop(
 ) {
     override fun toString(): String =
         "Tour ID: $tourId | Venue ID: $venueId | " +
-                "Tickets Sold: $ticketsSold | Ticket Price: €$ticketPrice\n"
+            "Tickets Sold: $ticketsSold | Ticket Price: €$ticketPrice\n"
 }

@@ -17,6 +17,5 @@ class XMLSerializer(
         mapper.writeValue(file, obj)
     }
 
-    override fun <T> read(classType: Class<T>): T =
-        mapper.readValue(file, classType)
+    override fun <T> read(classType: Class<T>): T = mapper.readValue(file, classType)
 }
