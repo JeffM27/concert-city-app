@@ -328,4 +328,37 @@ class TourServiceTest {
         assertTrue(tourService.filterByYear(2024).isEmpty())
         assertTrue(tourService.filterByTouringStatus(true).isEmpty())
     }
+
+    @Test
+    fun `adding a tour with a blank name is rejected`() {
+        erasTour.tourName = ""
+
+        assertFalse(tourService.addTour(erasTour))
+        assertEquals(0, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `adding a tour with a blank artist or genre is rejected`() {
+        assertFalse(tourService.addTour(erasTour.copy(artist = "")))
+        assertFalse(tourService.addTour(erasTour.copy(genre = "")))
+        assertEquals(0, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `adding a tour with an invalid year is rejected`() {
+        erasTour.tourYear = -2024
+
+        assertFalse(tourService.addTour(erasTour))
+        assertEquals(0, tourService.numberOfTours())
+    }
+
+    @Test
+    fun `updating a tour with invalid details is rejected`() {
+        tourService.addTour(erasTour)
+
+        val updated = erasTour.copy(tourName = "")
+
+        assertFalse(tourService.updateTour(erasTour.id, updated))
+        assertEquals(erasTour, tourService.findTourById(erasTour.id))
+    }
 }
