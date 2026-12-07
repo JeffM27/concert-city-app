@@ -1,8 +1,11 @@
 package service
 
 import model.Venue
+import persistence.Serializer
 
-class VenueService {
+class VenueService(
+    private val serializer: Serializer? = null,
+) {
 
     private var venues = ArrayList<Venue>()
     private var lastId = 0
@@ -53,4 +56,17 @@ class VenueService {
         venues.filter {
             it.country.equals(country, ignoreCase = true)
         }
+
+    fun store() {
+        serializer?.write(venues)
+    }
+
+    fun load() {
+        val loadedVenues =
+            serializer?.read(Array<Venue>::class.java) ?: return
+
+        venues = ArrayList(loadedVenues.toList())
+
+        lastId = (venues.maxOfOrNull { it.id } ?: -1) + 1
+    }
 }
