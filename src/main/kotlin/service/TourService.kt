@@ -1,8 +1,11 @@
 package service
 
 import model.Tour
+import persistence.Serializer
 
-class TourService {
+class TourService(
+    private val serializer: Serializer? = null,
+) {
 
     private var tours = ArrayList<Tour>()
     private var lastId = 0
@@ -59,4 +62,17 @@ class TourService {
         tours.filter {
             it.isCurrentlyTouring == isCurrentlyTouring
         }
+
+    fun store() {
+        serializer?.write(tours)
+    }
+
+    fun load() {
+        val loadedTours =
+            serializer?.read(Array<Tour>::class.java) ?: return
+
+        tours = ArrayList(loadedTours.toList())
+
+        lastId = (tours.maxOfOrNull { it.id } ?: -1) + 1
+    }
 }

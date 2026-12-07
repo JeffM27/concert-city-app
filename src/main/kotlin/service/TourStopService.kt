@@ -1,10 +1,12 @@
 package service
 
 import model.TourStop
+import persistence.Serializer
 
 class TourStopService(
     private val tourService: TourService,
     private val venueService: VenueService,
+    private val serializer: Serializer? = null,
 ) {
     private val tourStops = ArrayList<TourStop>()
 
@@ -98,5 +100,19 @@ class TourStopService(
         }
     }
 
+    fun store() {
+        serializer?.write(tourStops)
+    }
+
+    fun load() {
+        val loadedStops =
+            serializer?.read(Array<TourStop>::class.java) ?: return
+
+        tourStops.clear()
+
+        loadedStops.forEach {
+            addTourStop(it)
+        }
+    }
 
 }
