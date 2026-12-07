@@ -96,6 +96,21 @@ filtering, input validation and XML persistence.
 
 JaCoCo is used to measure automated test coverage.
 
+### JUnit Test Results
+
+| Test Class | Tests | Passed |
+|---|---:|---:|
+| TourServiceTest | 33 | 33 |
+| VenueServiceTest | 29 | 29 |
+| TourStopServiceTest | 24 | 24 |
+| ReportServiceTest | 18 | 18 |
+| PersistenceTest | 8 | 8 |
+| **Total** | **112** | **112** |
+
+- Success rate: 100%
+- Failed tests: 0
+- Skipped tests: 0
+
 ### Code Coverage Results
 
 | Package | Instruction Coverage | Branch Coverage |
