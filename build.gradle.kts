@@ -52,3 +52,15 @@ tasks.jacocoTestReport {
         xml.required.set(true)
     }
 }
+
+tasks.register("generateProjectReports") {
+    group = "verification"
+    description = "Generates test, coverage, code quality and documentation reports"
+
+    dependsOn(
+        "test",
+        "jacocoTestReport",
+        "ktlintCheck",
+        "dokkaGenerate",
+    )
+}
