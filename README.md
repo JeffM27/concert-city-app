@@ -90,9 +90,38 @@ A tour can visit multiple venues, and a venue can host multiple tours. Each Tour
 
 ## Automated Testing
 
-JUnit tests cover the Service Layer, including CRUD operations, relationships, financial calculations, searching, filtering, validation and XML persistence.
+JUnit 5 tests cover the Service Layer, including CRUD operations,
+many-to-many relationships, financial calculations, searching,
+filtering, input validation and XML persistence.
 
-JaCoCo is used to generate code coverage reports.
+JaCoCo is used to measure automated test coverage.
+
+### Code Coverage Results
+
+| Package | Instruction Coverage | Branch Coverage |
+|---|---:|---:|
+| Service | 98% | 88% |
+| Persistence | 100% | N/A |
+| Model | 45% | N/A |
+| Main | 0% | 0% |
+| Utils | 0% | 0% |
+| Overall | 43% | 44% |
+
+Automated testing primarily focuses on the Service Layer, where
+the application's business logic resides.
+
+The lower overall coverage is due to the console interface and
+user input utilities not being covered by automated tests.
+
+### Test and Coverage Reports
+
+Generated reports can be accessed at:
+
+- JUnit: `build/reports/tests/test/index.html`
+- JaCoCo: `build/reports/jacoco/test/html/index.html`
+
+Reports are also available as downloadable artifacts through
+the GitHub Actions workflow.
 
 ## Gradle Tasks
 
