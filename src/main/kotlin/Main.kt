@@ -248,32 +248,19 @@ fun main() {
 }
 
 fun addTour() {
-    val tourName = readNextLine("Tour Name: ")
-    val artist = readNextLine("Artist: ")
-    val genre = readNextLine("Genre: ")
-    val tourYear = readNextInt("Tour Year: ")
-    val isCurrentlyTouring =
-        readNextBoolean("Currently Touring (y/n): ")
+    val tourName = readNextLine("Enter tour name: ")
+    val artist = readNextLine("Enter artist: ")
+    val genre = readNextLine("Enter genre: ")
+    val tourYear = readNextInt("Enter tour year: ")
+    val isCurrentlyTouring = readNextBoolean("Currently touring (y/n): ")
 
-    if (tourName.isBlank() || artist.isBlank() ||
-        genre.isBlank() || tourYear <= 0
-    ) {
-        println("Invalid tour details.")
-        return
+    val tour = Tour(0, tourName, artist, genre, tourYear, isCurrentlyTouring)
+
+    if (tourService.addTour(tour)) {
+        println("Tour added successfully")
+    } else {
+        println("Invalid tour details. Tour was not added.")
     }
-
-    tourService.addTour(
-        Tour(
-            0,
-            tourName,
-            artist,
-            genre,
-            tourYear,
-            isCurrentlyTouring,
-        ),
-    )
-
-    println("Tour added")
 }
 
 fun listTours() {
@@ -325,9 +312,9 @@ fun updateTour() {
     )
 
     if (tourService.updateTour(id, updated)) {
-        println("Tour updated")
+        println("Tour updated successfully")
     } else {
-        println("Tour not found")
+        println("Invalid tour details. Tour was not updated.")
     }
 }
 
@@ -350,34 +337,20 @@ fun deleteTour() {
 }
 
 fun addVenue() {
-    val name = readNextLine("Venue name: ")
-    val country = readNextLine("Country: ")
-    val city = readNextLine("City: ")
-    val population = readNextInt("City population: ")
-    val capacity = readNextInt("Venue capacity: ")
-    val costPerSetup = readNextDouble("Setup cost (€): ")
+    val name = readNextLine("Enter venue name: ")
+    val country = readNextLine("Enter country: ")
+    val city = readNextLine("Enter city: ")
+    val population = readNextInt("Enter city population: ")
+    val capacity = readNextInt("Enter venue capacity: ")
+    val costPerSetup = readNextDouble("Enter setup cost: ")
 
-    if (name.isBlank() || country.isBlank() ||
-        city.isBlank() || population <= 0 ||
-        capacity <= 0 || costPerSetup < 0
-    ) {
-        println("Invalid venue details.")
-        return
+    val venue = Venue(0, name, country, city, population, capacity, costPerSetup)
+
+    if (venueService.addVenue(venue)) {
+        println("Venue added successfully")
+    } else {
+        println("Invalid venue details. Venue was not added.")
     }
-
-    venueService.addVenue(
-        Venue(
-            0,
-            name,
-            country,
-            city,
-            population,
-            capacity,
-            costPerSetup,
-        ),
-    )
-
-    println("Venue added")
 }
 
 fun listVenues() {
@@ -437,9 +410,9 @@ fun updateVenue() {
     )
 
     if (venueService.updateVenue(id, updated)) {
-        println("Venue updated")
+        println("Venue updated successfully")
     } else {
-        println("Venue not found")
+        println("Invalid venue details. Venue was not updated.")
     }
 }
 
@@ -833,6 +806,11 @@ fun loadData() {
         !File("tourstops.xml").exists()
     ) {
         println("No complete saved dataset found")
+        return
+    }
+
+    if (!readNextBoolean("Loading will replace current data. Continue (y/n): ")) {
+        println("Load cancelled")
         return
     }
 
