@@ -12,9 +12,14 @@ class TourService(
 
     private fun getId(): Int = lastId++
 
-    fun addTour(tour: Tour) {
+    fun addTour(tour: Tour): Boolean {
+        if (!isValidTour(tour)) {
+            return false
+        }
+
         tour.id = getId()
         tours.add(tour)
+        return true
     }
 
     fun getTours(): List<Tour> = tours
@@ -25,6 +30,10 @@ class TourService(
         id: Int,
         updated: Tour,
     ): Boolean {
+        if (!isValidTour(updated)) {
+            return false
+        }
+
         val index = tours.indexOfFirst { it.id == id }
 
         if (index != -1) {
@@ -75,4 +84,10 @@ class TourService(
 
         lastId = (tours.maxOfOrNull { it.id } ?: -1) + 1
     }
+
+    private fun isValidTour(tour: Tour): Boolean =
+        tour.tourName.isNotBlank() &&
+                tour.artist.isNotBlank() &&
+                tour.genre.isNotBlank() &&
+                tour.tourYear > 0
 }
