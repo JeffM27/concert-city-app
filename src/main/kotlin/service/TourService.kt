@@ -3,6 +3,10 @@ package service
 import model.Tour
 import persistence.Serializer
 
+/**
+ * Manages tour CRUD operations, validation,
+ * searching, filtering and persistence.
+ */
 class TourService(
     private val serializer: Serializer? = null,
 ) {

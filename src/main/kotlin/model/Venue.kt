@@ -1,5 +1,9 @@
 package model
 
+/**
+ * Represents a concert venue, including its location,
+ * population, capacity and setup cost.
+ */
 data class Venue(
     var id: Int = 0,
     var name: String = "",

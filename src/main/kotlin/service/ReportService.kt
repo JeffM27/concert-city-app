@@ -2,6 +2,13 @@ package service
 
 import model.TourStop
 
+/**
+ * Generates financial and attendance calculations
+ * for individual tour stops and overall tours.
+ *
+ * Estimated profit is calculated using ticket revenue
+ * minus venue setup costs.
+ */
 class ReportService(
     private val tourService: TourService,
     private val venueService: VenueService,

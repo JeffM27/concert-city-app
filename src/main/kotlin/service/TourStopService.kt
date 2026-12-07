@@ -3,6 +3,10 @@ package service
 import model.TourStop
 import persistence.Serializer
 
+/**
+ * Manages relationships between tours and venues,
+ * ensuring valid assignments, ticket sales and pricing.
+ */
 class TourStopService(
     private val tourService: TourService,
     private val venueService: VenueService,

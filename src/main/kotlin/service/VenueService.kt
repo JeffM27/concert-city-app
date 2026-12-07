@@ -3,6 +3,10 @@ package service
 import model.Venue
 import persistence.Serializer
 
+/**
+ * Manages venue CRUD operations, validation,
+ * searching, filtering and persistence.
+ */
 class VenueService(
     private val serializer: Serializer? = null,
 ) {
