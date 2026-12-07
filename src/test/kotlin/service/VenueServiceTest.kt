@@ -266,4 +266,56 @@ class VenueServiceTest {
         assertTrue(venueService.filterByCity("Dublin").isEmpty())
         assertTrue(venueService.filterByCountry("Ireland").isEmpty())
     }
+
+    @Test
+    fun `adding a venue with blank details is rejected`() {
+        assertFalse(venueService.addVenue(crokePark.copy(name = "")))
+        assertFalse(venueService.addVenue(crokePark.copy(city = "")))
+        assertFalse(venueService.addVenue(crokePark.copy(country = "")))
+        assertEquals(0, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `adding a venue with invalid population is rejected`() {
+        crokePark.population = -100
+
+        assertFalse(venueService.addVenue(crokePark))
+        assertEquals(0, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `adding a venue with invalid capacity is rejected`() {
+        crokePark.capacity = 0
+
+        assertFalse(venueService.addVenue(crokePark))
+        assertEquals(0, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `adding a venue with negative setup cost is rejected`() {
+        crokePark.costPerSetup = -100.0
+
+        assertFalse(venueService.addVenue(crokePark))
+        assertEquals(0, venueService.numberOfVenues())
+    }
+
+    @Test
+    fun `adding a venue with non finite setup cost is rejected`() {
+        assertFalse(
+            venueService.addVenue(crokePark.copy(costPerSetup = Double.NaN))
+        )
+        assertFalse(
+            venueService.addVenue(crokePark.copy(costPerSetup = Double.POSITIVE_INFINITY))
+        )
+    }
+
+    @Test
+    fun `updating a venue with invalid details is rejected`() {
+        venueService.addVenue(crokePark)
+
+        val updated = crokePark.copy(capacity = -100)
+
+        assertFalse(venueService.updateVenue(crokePark.id, updated))
+        assertEquals(crokePark, venueService.findVenueById(crokePark.id))
+    }
 }

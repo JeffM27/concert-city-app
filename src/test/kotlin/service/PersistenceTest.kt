@@ -53,14 +53,14 @@ class PersistenceTest {
         val serializer = XMLSerializer(File(tempDir, "tours.xml"))
         val originalService = TourService(serializer)
 
-        originalService.addTour(Tour(tourName = "Tour One"))
-        originalService.addTour(Tour(tourName = "Tour Two"))
+        originalService.addTour(Tour(0, "Tour One", "Artist One", "Pop", 2024, false))
+        originalService.addTour(Tour(0, "Tour Two", "Artist Two", "Rock", 2025, false))
         originalService.store()
 
         val loadedService = TourService(serializer)
         loadedService.load()
 
-        val newTour = Tour(tourName = "Tour Three")
+        val newTour = Tour(0, "Tour Three", "Artist Three", "Pop", 2026, true)
         loadedService.addTour(newTour)
 
         assertEquals(2, newTour.id)
@@ -72,14 +72,14 @@ class PersistenceTest {
         val serializer = XMLSerializer(File(tempDir, "venues.xml"))
         val originalService = VenueService(serializer)
 
-        originalService.addVenue(Venue(name = "Venue One"))
-        originalService.addVenue(Venue(name = "Venue Two"))
+        originalService.addVenue(Venue(0, "Venue One", "Ireland", "Dublin", 592713, 50000, 100000.0))
+        originalService.addVenue(Venue(0, "Venue Two", "Ireland", "Cork", 222000, 30000, 75000.0))
         originalService.store()
 
         val loadedService = VenueService(serializer)
         loadedService.load()
 
-        val newVenue = Venue(name = "Venue Three")
+        val newVenue = Venue(0, "Venue Three", "Ireland", "Waterford", 60000, 10000, 25000.0)
         loadedService.addVenue(newVenue)
 
         assertEquals(2, newVenue.id)

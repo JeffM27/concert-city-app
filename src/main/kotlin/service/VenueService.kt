@@ -12,9 +12,14 @@ class VenueService(
 
     private fun getId(): Int = lastId++
 
-    fun addVenue(venue: Venue) {
+    fun addVenue(venue: Venue): Boolean {
+        if (!isValidVenue(venue)) {
+            return false
+        }
+
         venue.id = getId()
         venues.add(venue)
+        return true
     }
 
     fun getVenues(): List<Venue> = venues
@@ -26,6 +31,10 @@ class VenueService(
         id: Int,
         updated: Venue,
     ): Boolean {
+        if (!isValidVenue(updated)) {
+            return false
+        }
+
         val index = venues.indexOfFirst { it.id == id }
 
         if (index != -1) {
@@ -69,4 +78,13 @@ class VenueService(
 
         lastId = (venues.maxOfOrNull { it.id } ?: -1) + 1
     }
+
+    private fun isValidVenue(venue: Venue): Boolean =
+        venue.name.isNotBlank() &&
+                venue.country.isNotBlank() &&
+                venue.city.isNotBlank() &&
+                venue.population > 0 &&
+                venue.capacity > 0 &&
+                venue.costPerSetup >= 0 &&
+                venue.costPerSetup.isFinite()
 }
