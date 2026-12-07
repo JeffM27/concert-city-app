@@ -1,5 +1,9 @@
 package model
 
+/**
+ * Represents the many-to-many relationship between
+ * a tour and a venue, including ticket sales and pricing.
+ */
 data class TourStop(
     var tourId: Int = 0,
     var venueId: Int = 0,
@@ -8,5 +12,5 @@ data class TourStop(
 ) {
     override fun toString(): String =
         "Tour ID: $tourId | Venue ID: $venueId | " +
-                "Tickets Sold: $ticketsSold | Ticket Price: €$ticketPrice\n"
+            "Tickets Sold: $ticketsSold | Ticket Price: €$ticketPrice\n"
 }

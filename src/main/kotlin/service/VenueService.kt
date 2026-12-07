@@ -3,10 +3,13 @@ package service
 import model.Venue
 import persistence.Serializer
 
+/**
+ * Manages venue CRUD operations, validation,
+ * searching, filtering and persistence.
+ */
 class VenueService(
     private val serializer: Serializer? = null,
 ) {
-
     private var venues = ArrayList<Venue>()
     private var lastId = 0
 
@@ -24,8 +27,7 @@ class VenueService(
 
     fun getVenues(): List<Venue> = venues
 
-    fun findVenueById(id: Int): Venue? =
-        venues.find { it.id == id }
+    fun findVenueById(id: Int): Venue? = venues.find { it.id == id }
 
     fun updateVenue(
         id: Int,
@@ -46,8 +48,7 @@ class VenueService(
         return false
     }
 
-    fun deleteVenue(id: Int): Boolean =
-        venues.removeIf { it.id == id }
+    fun deleteVenue(id: Int): Boolean = venues.removeIf { it.id == id }
 
     fun numberOfVenues(): Int = venues.size
 
@@ -81,10 +82,10 @@ class VenueService(
 
     private fun isValidVenue(venue: Venue): Boolean =
         venue.name.isNotBlank() &&
-                venue.country.isNotBlank() &&
-                venue.city.isNotBlank() &&
-                venue.population > 0 &&
-                venue.capacity > 0 &&
-                venue.costPerSetup >= 0 &&
-                venue.costPerSetup.isFinite()
+            venue.country.isNotBlank() &&
+            venue.city.isNotBlank() &&
+            venue.population > 0 &&
+            venue.capacity > 0 &&
+            venue.costPerSetup >= 0 &&
+            venue.costPerSetup.isFinite()
 }

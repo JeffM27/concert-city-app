@@ -1,5 +1,9 @@
 package model
 
+/**
+ * Represents a concert venue, including its location,
+ * population, capacity and setup cost.
+ */
 data class Venue(
     var id: Int = 0,
     var name: String = "",
@@ -11,6 +15,6 @@ data class Venue(
 ) {
     override fun toString(): String =
         "$id: $name | City: $city | Country: $country | " +
-                "Population: $population | Capacity: $capacity | " +
-                "Setup Cost: €$costPerSetup\n"
+            "Population: $population | Capacity: $capacity | " +
+            "Setup Cost: €$costPerSetup\n"
 }

@@ -1,16 +1,16 @@
 package service
 
 import model.Tour
-import model.Venue
 import model.TourStop
-import persistence.XMLSerializer
+import model.Venue
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.io.TempDir
+import persistence.XMLSerializer
 import java.io.File
 
 class PersistenceTest {
-
     @TempDir
     lateinit var tempDir: File
 
@@ -120,11 +120,12 @@ class PersistenceTest {
 
         val tourService = TourService(tourSerializer)
         val venueService = VenueService(venueSerializer)
-        val tourStopService = TourStopService(
-            tourService,
-            venueService,
-            stopSerializer,
-        )
+        val tourStopService =
+            TourStopService(
+                tourService,
+                venueService,
+                stopSerializer,
+            )
 
         val tour = Tour(0, "The Eras Tour", "Taylor Swift", "Pop", 2024, false)
         val venue = Venue(0, "Aviva Stadium", "Ireland", "Dublin", 592713, 51700, 100000.0)
@@ -141,11 +142,12 @@ class PersistenceTest {
 
         val loadedTours = TourService(tourSerializer)
         val loadedVenues = VenueService(venueSerializer)
-        val loadedStops = TourStopService(
-            loadedTours,
-            loadedVenues,
-            stopSerializer,
-        )
+        val loadedStops =
+            TourStopService(
+                loadedTours,
+                loadedVenues,
+                stopSerializer,
+            )
 
         loadedTours.load()
         loadedVenues.load()
@@ -162,14 +164,15 @@ class PersistenceTest {
         val serializer = XMLSerializer(File(tempDir, "tourstops.xml"))
 
         serializer.write(
-            arrayListOf(TourStop(999, 999, 100, 50.0))
+            arrayListOf(TourStop(999, 999, 100, 50.0)),
         )
 
-        val tourStopService = TourStopService(
-            TourService(),
-            VenueService(),
-            serializer,
-        )
+        val tourStopService =
+            TourStopService(
+                TourService(),
+                VenueService(),
+                serializer,
+            )
 
         tourStopService.load()
 
